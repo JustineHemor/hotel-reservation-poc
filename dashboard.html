@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - Azure Haven</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+</head>
+<body class="bg-gray-100" x-data="adminApp">
+
+<div class="flex h-screen overflow-hidden">
+
+    <!-- Sidebar -->
+    <div class="w-64 bg-blue-900 text-white flex flex-col">
+        <div class="h-20 flex items-center px-6 font-bold text-xl border-b border-blue-800">Azure Admin</div>
+        <nav class="flex-1 px-4 py-6 space-y-2">
+            <a href="#" class="block px-4 py-2 bg-blue-800 rounded">Dashboard</a>
+            <a href="#" class="block px-4 py-2 text-blue-200 hover:bg-blue-800 rounded">Reservations</a>
+            <a href="#" class="block px-4 py-2 text-blue-200 hover:bg-blue-800 rounded">Rooms</a>
+        </nav>
+        <button onclick="api.logout()" class="p-4 text-blue-200 hover:text-white border-t border-blue-800 text-left">Logout</button>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 overflow-y-auto p-8">
+        <h1 class="text-3xl font-bold text-gray-800 mb-8">Dashboard Overview</h1>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-lg shadow border-t-4 border-blue-500">
+                <p class="text-gray-500 text-sm font-medium uppercase">Total Reservations</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2" x-text="reservations.length"></p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow border-t-4 border-green-500">
+                <p class="text-gray-500 text-sm font-medium uppercase">Occupied Rooms</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2" x-text="occupiedRooms"></p>
+            </div>
+        </div>
+
+        <!-- Recent Reservations Table -->
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+            <div class="px-6 py-4 border-b">
+                <h2 class="text-lg font-bold text-gray-800">Recent Reservations</h2>
+            </div>
+            <table class="w-full text-left border-collapse">
+                <thead>
+                <tr class="bg-gray-50 text-gray-600 text-sm">
+                    <th class="p-4 border-b">Res #</th>
+                    <th class="p-4 border-b">Guest</th>
+                    <th class="p-4 border-b">Room</th>
+                    <th class="p-4 border-b">Check-in</th>
+                    <th class="p-4 border-b">Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <template x-for="res in reservations" :key="res.id">
+                    <tr class="hover:bg-gray-50">
+                        <td class="p-4 border-b font-mono text-sm" x-text="res.id"></td>
+                        <td class="p-4 border-b" x-text="res.guest.firstName + ' ' + res.guest.lastName"></td>
+                        <td class="p-4 border-b" x-text="res.room.name"></td>
+                        <td class="p-4 border-b" x-text="res.booking.checkIn"></td>
+                        <td class="p-4 border-b">
+                            <span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs font-bold" x-text="res.status"></span>
+                        </td>
+                    </tr>
+                </template>
+                <tr x-show="reservations.length === 0">
+                    <td colspan="5" class="p-6 text-center text-gray-500">No reservations found.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

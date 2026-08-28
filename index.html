@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Azure Haven Hotel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+    <style>
+        /* Base Reveal State */
+        [data-reveal] {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        /* State when Revealed */
+        [data-reveal].revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        /* Mobile menu animation helper */
+        [x-cloak] { display: none !important; }
+
+        /* Ensure the body is transparent so the fixed canvas shows through */
+        body { background-color: transparent !important; }
+    </style>
+</head>
+<body class="text-gray-800 font-sans relative" x-data="{ mobileMenuOpen: false }">
+
+<nav class="bg-white/70 backdrop-blur-md shadow-sm sticky top-0 z-50 transition-all duration-300 border-b border-white/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-20">
+            <div class="flex items-center">
+                <a href="index.html" class="flex items-center space-x-2">
+                    <img src="https://lucide.dev/api/icons/hotel?&color=1e3a8a" alt="Azure Haven Hotel Logo" class="w-8 h-8">
+                    <span class="text-2xl font-bold text-blue-900 tracking-tight">Azure Haven Hotel</span>
+                </a>
+            </div>
+
+            <div class="hidden lg:flex items-center space-x-8">
+                <a href="index.html" class="text-blue-900 font-semibold relative after:content-[''] after:absolute after:w-full after:scale-x-100 after:h-0.5 after:bottom-0 after:left-0 after:bg-blue-900 after:origin-bottom-right after:transition-transform after:duration-300">Home</a>
+                <a href="#rooms" class="text-gray-600 font-medium hover:text-blue-900 transition-colors relative after:content-[''] after:absolute after:w-full after:scale-x-0 after:h-0.5 after:bottom-0 after:left-0 after:bg-blue-900 after:origin-bottom-right after:transition-transform after:duration-300 hover:after:scale-x-100 hover:after:origin-bottom-left">Rooms</a>
+                <a href="#amenities" class="text-gray-600 font-medium hover:text-blue-900 transition-colors">Amenities</a>
+                <a href="#about" class="text-gray-600 font-medium hover:text-blue-900 transition-colors">About</a>
+                <a href="#contact" class="text-gray-600 font-medium hover:text-blue-900 transition-colors">Contact</a>
+                <a href="login.html" class="text-gray-600 font-medium hover:text-blue-900 transition-colors">Sign In</a>
+            </div>
+
+            <div class="lg:hidden flex items-center">
+                <button @click="mobileMenuOpen = !mobileMenuOpen" class="text-blue-900 focus:outline-none" aria-label="Toggle Menu">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" x-show="!mobileMenuOpen">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" x-show="mobileMenuOpen" style="display: none;">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="lg:hidden" x-show="mobileMenuOpen" @click.away="mobileMenuOpen = false" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 -translate-y-4" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-4" style="display: none;">
+        <div class="bg-white shadow-lg border-t px-4 pt-2 pb-6 space-y-3">
+            <a href="index.html" class="block text-blue-900 font-semibold px-4 py-2 bg-blue-50 rounded-lg">Home</a>
+            <a href="#rooms" class="block text-gray-700 font-medium px-4 py-2 hover:bg-gray-100 rounded-lg">Rooms</a>
+            <a href="#amenities" class="block text-gray-700 font-medium px-4 py-2 hover:bg-gray-100 rounded-lg">Amenities</a>
+            <a href="#about" class="block text-gray-700 font-medium px-4 py-2 hover:bg-gray-100 rounded-lg">About</a>
+            <a href="#contact" class="block text-gray-700 font-medium px-4 py-2 hover:bg-gray-100 rounded-lg">Contact</a>
+            <a href="login.html" class="block text-gray-700 font-medium px-4 py-2 hover:bg-gray-100 rounded-lg">Sign In</a>
+        </div>
+    </div>
+</nav>
+
+<div class="relative h-[80vh] overflow-hidden" x-data="{ currentSlide: 0, slides: [
+        'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+        'https://images.unsplash.com/photo-1584132967334-10e028bd69f7?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+        'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'
+    ] }" x-init="setInterval(() => currentSlide = (currentSlide + 1) % slides.length, 5000)">
+
+    <template x-for="(slide, index) in slides" :key="index">
+        <div class="absolute inset-0 transition-opacity duration-1000 ease-in-out" :class="currentSlide === index ? 'opacity-100' : 'opacity-0'">
+            <img :src="slide" alt="Hotel Scene" class="w-full h-full object-cover">
+        </div>
+    </template>
+
+    <div class="absolute inset-0 bg-black/40"></div>
+
+    <div class="relative h-full flex flex-col justify-center items-center text-center text-white px-4">
+        <h1 class="text-5xl md:text-6xl font-bold mb-6 tracking-tight transition-all duration-1000 ease-in-out transform scale-100 opacity-100" data-reveal x-init="setTimeout(() => $el.classList.add('revealed'), 100)">Experience Unparalleled Comfort<br>at Azure Haven Hotel</h1>
+        <p class="text-xl md:text-2xl mb-12 max-w-3xl font-light opacity-0 transition-opacity duration-1000 delay-300" data-reveal x-init="setTimeout(() => $el.classList.add('revealed'), 400)">Your tranquil escape awaits in the heart of paradise. Discover luxury, relaxation, and unmatched hospitality.</p>
+
+        <div class="bg-white/90 backdrop-blur-md text-gray-900 p-8 rounded-2xl shadow-2xl w-full max-w-6xl mx-auto flex flex-col md:flex-row items-center gap-6 md:gap-4 transition-all duration-1000 delay-500 opacity-0 transform translate-y-10 border border-white/50" data-reveal x-init="setTimeout(() => $el.classList.add('revealed'), 600)">
+            <div class="flex-grow grid grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+                <div class="relative group">
+                    <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Check-in</label>
+                    <input type="date" class="w-full bg-white/80 border-gray-200 border rounded-xl p-4 text-sm font-medium focus:ring-2 focus:ring-blue-200 focus:border-blue-300 transition-colors">
+                    <div class="absolute inset-0 border-2 border-transparent group-hover:border-blue-100 rounded-xl transition-all duration-300 pointer-events-none"></div>
+                </div>
+                <div class="relative group">
+                    <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Check-out</label>
+                    <input type="date" class="w-full bg-white/80 border-gray-200 border rounded-xl p-4 text-sm font-medium focus:ring-2 focus:ring-blue-200 focus:border-blue-300 transition-colors">
+                    <div class="absolute inset-0 border-2 border-transparent group-hover:border-blue-100 rounded-xl transition-all duration-300 pointer-events-none"></div>
+                </div>
+                <div class="relative group">
+                    <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Guests</label>
+                    <input type="number" value="1" min="1" max="10" class="w-full bg-white/80 border-gray-200 border rounded-xl p-4 text-sm font-medium focus:ring-2 focus:ring-blue-200 focus:border-blue-300 transition-colors">
+                    <div class="absolute inset-0 border-2 border-transparent group-hover:border-blue-100 rounded-xl transition-all duration-300 pointer-events-none"></div>
+                </div>
+                <div class="relative group">
+                    <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Rooms</label>
+                    <input type="number" value="1" min="1" max="5" class="w-full bg-white/80 border-gray-200 border rounded-xl p-4 text-sm font-medium focus:ring-2 focus:ring-blue-200 focus:border-blue-300 transition-colors">
+                    <div class="absolute inset-0 border-2 border-transparent group-hover:border-blue-100 rounded-xl transition-all duration-300 pointer-events-none"></div>
+                </div>
+            </div>
+            <button class="bg-blue-900 text-white px-10 py-5 rounded-xl font-semibold w-full md:w-auto hover:bg-blue-800 transition-colors shadow-lg hover:shadow-blue-200 hover:shadow-xl transform hover:-translate-y-1 duration-300">Search Availability</button>
+        </div>
+    </div>
+</div>
+
+<section id="rooms" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24" x-data="{ rooms: api.getRooms() }" data-reveal>
+    <div class="text-center mb-16">
+        <h2 class="text-4xl font-bold text-blue-900 tracking-tight drop-shadow-sm">Our Signature Rooms & Suites</h2>
+        <p class="text-lg text-gray-600 max-w-2xl mx-auto mt-4">Discover unparalleled luxury across our curated selection of spaces, designed for your comfort and style.</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
+        <template x-for="(room, index) in rooms" :key="room.id">
+            <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg overflow-hidden flex flex-col group hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 opacity-0 translate-y-10 reveal-card border border-white/60" data-reveal :style="'transition-delay: ' + (index * 150) + 'ms'">
+
+                <div class="relative h-64 overflow-hidden">
+                    <img :src="room.image" :alt="room.name" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-in-out">
+                    <div class="absolute top-4 right-4">
+                        <span x-show="room.status === 'available'" class="bg-green-100/90 backdrop-blur text-green-800 text-xs font-bold px-4 py-1.5 rounded-full shadow-sm">Available Now</span>
+                        <span x-show="room.status !== 'available'" class="bg-gray-800/90 backdrop-blur text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-sm" x-text="room.status.charAt(0).toUpperCase() + room.status.slice(1)"></span>
+                    </div>
+                </div>
+
+                <div class="p-8 flex-grow flex flex-col">
+                    <div class="flex justify-between items-start mb-3">
+                        <h3 class="text-2xl font-bold text-gray-900 tracking-tight" x-text="room.name">Deluxe King Room</h3>
+                    </div>
+
+                    <div class="flex items-center text-sm text-gray-500 mb-6 space-x-5">
+                        <span class="flex items-center"><i data-lucide="users" class="w-4 h-4 mr-2 text-blue-900"></i> <span x-text="room.capacity + ' Guests'"></span></span>
+                        <span class="flex items-center"><i data-lucide="maximize" class="w-4 h-4 mr-2 text-blue-900"></i> <span x-text="room.size + ' sqm'"></span></span>
+                    </div>
+
+                    <p class="text-base text-gray-600 mb-8 flex-grow" x-text="'Features: ' + room.beds + '. Includes ' + room.amenities.slice(0,2).join(', ') + ', and more.'">Elegant 1 King Bed, City View, Smart TV</p>
+
+                    <div class="border-t border-gray-200/60 pt-6 flex items-center justify-between mt-auto group-hover:border-blue-200 transition-colors">
+                        <div>
+                            <span class="text-sm text-gray-500">From</span>
+                            <div class="text-2xl font-bold text-blue-900 group-hover:text-blue-800 transition-colors" x-text="'₱' + room.price.toLocaleString()">₱4,500</div>
+                            <span class="text-xs text-gray-400 tracking-wide uppercase">per night</span>
+                        </div>
+
+                        <a href="booking.html" class="bg-blue-900 text-white px-7 py-3 rounded-xl font-semibold text-sm hover:bg-blue-800 transition-all duration-300 shadow-md hover:shadow-blue-200 hover:shadow-lg transform hover:-translate-y-1">Book Room</a>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </div>
+</section>
+
+<section id="amenities" class="py-24" data-reveal>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-20">
+            <h2 class="text-4xl font-bold text-blue-900 tracking-tight drop-shadow-sm">World-Class Amenities</h2>
+            <p class="text-lg text-gray-600 max-w-2xl mx-auto mt-4">We offer a curated suite of services and facilities designed to enhance your experience at Azure Haven Hotel.</p>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-16">
+            <template x-for="(amenity, index) in [
+    { icon: 'wifi', title: 'Free Wi-Fi', desc: 'High-speed connectivity throughout.' },
+    { icon: 'waves', title: 'Swimming Pool', desc: 'Relax in our stunning infinity pool.' },
+    { icon: 'utensils', title: 'Restaurant', desc: 'Gourmet dining at our restaurant.' },
+    { icon: 'dumbbell', title: 'Fitness Center', desc: 'Modern gym with the latest equipment.' },
+    { icon: 'parking-square', title: 'Parking', desc: 'Complimentary secure guest parking.' },
+    { icon: 'phone-incoming', title: '24/7 Front Desk', desc: 'Our dedicated team is always available.' },
+    { icon: 'concierge-bell', title: 'Room Service', desc: 'Gourmet meals delivered to your room.' },
+    { icon: 'plane-takeoff', title: 'Airport Transfer', desc: 'Convenient transfer services.' }
+]" :key="index">
+                <div class="text-center opacity-0 translate-y-10 reveal-amenity bg-white/40 backdrop-blur-sm p-6 rounded-2xl border border-white/50 shadow-sm hover:shadow-md transition-shadow" data-reveal :style="'transition-delay: ' + (index * 100) + 'ms'">
+                    <div class="w-20 h-20 bg-blue-50/80 backdrop-blur text-blue-900 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner hover:bg-blue-100 hover:text-blue-800 hover:scale-110 transition-all duration-300">
+                        <i :data-lucide="amenity.icon" class="w-10 h-10"></i>
+                    </div>
+                    <h4 class="text-lg font-semibold text-gray-900" x-text="amenity.title">Free Wi-Fi</h4>
+                    <p class="text-sm text-gray-600 mt-2" x-text="amenity.desc">High-speed connectivity throughout.</p>
+                </div>
+            </template>
+        </div>
+    </div>
+</section>
+
+<section id="about" class="bg-gray-100/50 backdrop-blur-lg py-24 border-y border-white/30" data-reveal>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-16 items-center">
+        <div class="space-y-6 opacity-0 translate-y-10 reveal-about-content" data-reveal>
+            <h2 class="text-4xl font-bold text-blue-900 tracking-tight drop-shadow-sm">Your Tranquil Escape in the Heart of Paradise</h2>
+            <p class="text-lg text-gray-700 font-light leading-relaxed">Azure Haven Hotel is a sanctuary of sophisticated luxury, offering an unparalleled guest experience. Our passion for hospitality is reflected in our meticulously designed rooms, world-class amenities, and impeccable service. We invite you to discover a world of comfort, elegance, and unforgettable moments, where your well-being is our priority.</p>
+            <a href="#amenities" class="inline-flex items-center bg-white/90 backdrop-blur text-blue-900 px-7 py-3 rounded-xl font-semibold text-sm hover:bg-blue-50 transition-colors shadow hover:shadow-lg transform hover:-translate-y-1 border border-white/50">Learn More <i data-lucide="arrow-right" class="w-4 h-4 ml-2"></i></a>
+        </div>
+        <div class="opacity-0 translate-y-10 reveal-about-image" data-reveal delay="200">
+            <img src="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Azure Haven Hotel Exterior" class="w-full h-auto rounded-3xl shadow-2xl transform hover:scale-105 transition-transform duration-500">
+        </div>
+    </div>
+</section>
+
+<footer id="contact" class="bg-gray-900 text-gray-300 py-20 relative z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-4 gap-12 text-sm">
+        <div class="space-y-4">
+            <div class="flex items-center space-x-2">
+                <img src="https://lucide.dev/api/icons/hotel?&color=ffffff" alt="Azure Haven Hotel Logo" class="w-7 h-7">
+                <span class="text-xl font-bold text-white tracking-tight">Azure Haven Hotel</span>
+            </div>
+            <p class="font-light text-gray-400">Where sophisticated luxury meets unmatched comfort.</p>
+        </div>
+        <div class="space-y-4">
+            <h5 class="text-base font-bold text-white">Quick Links</h5>
+            <a href="index.html" class="block hover:text-white transition-colors">Home</a>
+            <a href="rooms.html" class="block hover:text-white transition-colors">Rooms</a>
+            <a href="#amenities" class="block hover:text-white transition-colors">Amenities</a>
+            <a href="#about" class="block hover:text-white transition-colors">About</a>
+            <a href="#contact" class="block hover:text-white transition-colors">Contact</a>
+        </div>
+        <div class="space-y-4">
+            <h5 class="text-base font-bold text-white">Contact Us</h5>
+            <p>123 Luxury Lane, Paradise City, 90210</p>
+            <p>+1 (555) 123-4567</p>
+            <p>contact@azurehavenhotel.test</p>
+        </div>
+        <div class="space-y-4">
+            <h5 class="text-base font-bold text-white">Follow Us</h5>
+            <div class="flex space-x-4">
+                <a href="#" class="hover:text-white transition-colors" aria-label="Facebook"><i data-lucide="facebook" class="w-6 h-6"></i></a>
+                <a href="#" class="hover:text-white transition-colors" aria-label="Instagram"><i data-lucide="instagram" class="w-6 h-6"></i></a>
+                <a href="#" class="hover:text-white transition-colors" aria-label="Twitter"><i data-lucide="twitter" class="w-6 h-6"></i></a>
+            </div>
+        </div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16 pt-8 border-t border-gray-700 text-center text-gray-500">
+        <p>&copy; 2026 Azure Haven Hotel. All rights reserved. This is a Static POC.</p>
+    </div>
+</footer>
+
+<script>
+    class HexagonParticleBackground {
+        constructor(options = {}) {
+            this.options = { container: document.body, canvas: null, zIndex: -1, disableHover: false, ...options };
+            this.cv = this.options.canvas || document.createElement('canvas');
+            this.ctx = this.cv.getContext('2d');
+            if (!this.options.canvas && this.options.container) this.options.container.appendChild(this.cv);
+
+            this.W = 0; this.H = 0; this.DPR = 1; this.particles = []; this.hexagons = [];
+            this.rafId = null; this.hasPointer = false; this.mx = -9999; this.my = -9999;
+            this.mouseRadius = 170;
+
+            // Locked to light theme colors only[cite: 3]
+            this.theme = {
+                bg: '#FAFCFE',
+                hexInner: '#e0eaf7',
+                hexHoverBg: '#FAFCFE',
+                highlight: '#2280EF'
+            };
+
+            this.resize = this.resize.bind(this);
+            this.draw = this.draw.bind(this);
+            this.onMouseMove = this.onMouseMove.bind(this);
+            this.onMouseLeave = this.onMouseLeave.bind(this);
+
+            Object.assign(this.cv.style, {
+                position: 'fixed', top: '0', left: '0', right: '0', bottom: '0',
+                width: '100vw', height: '100vh', display: 'block',
+                zIndex: this.options.zIndex, pointerEvents: 'none'
+            });
+
+            this.init();
+        }
+
+        hexToRgb(hex) {
+            let result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? { r: parseInt(result[1], 16), g: parseInt(result[2], 16), b: parseInt(result[3], 16) } : { r: 0, g: 0, b: 0 };
+        }
+
+        blendColor(c1, c2, alpha) {
+            return {
+                r: Math.round(c1.r + (c2.r - c1.r) * alpha),
+                g: Math.round(c1.g + (c2.g - c1.g) * alpha),
+                b: Math.round(c1.b + (c2.b - c1.b) * alpha)
+            };
+        }
+
+        buildEntities() {
+            this.particles = []; this.hexagons = [];
+            let numParticles = (this.H * this.W) / 9000;
+            for (let i = 0; i < numParticles * 0.25; i++) {
+                let size = (Math.random() * 35) + 1;
+                let x = Math.random() * (this.W - size * 4) + size * 2;
+                let y = Math.random() * (this.H - size * 4) + size * 2;
+                this.particles.push({ x, y, dx: (Math.random() * 5) - 2.5, dy: (Math.random() * 5) - 2.5, size });
+            }
+
+            let hexW = 100, hexH = 110, marginX = 2, marginY = 4;
+            let rowHeight = hexH + (marginY * 2) - 32;
+            let colWidth = hexW + (marginX * 2);
+            let rowsNumber = Math.ceil(this.H / rowHeight) + 2;
+            let columnsNumber = Math.ceil(this.W / colWidth) + 2;
+
+            for (let r = 0; r < rowsNumber; r++) {
+                let y = -50 + r * rowHeight;
+                for (let c = 0; c < columnsNumber; c++) {
+                    let x = -50 + c * colWidth;
+                    if (r % 2 === 0) x -= 50; else x += 2;
+                    this.hexagons.push({ x: x + hexW / 2, y: y + hexH / 2, hoverAlpha: 0 });
+                }
+            }
+        }
+
+        resize() {
+            this.DPR = Math.min(window.devicePixelRatio || 1, 2);
+            this.W = Math.max(window.innerWidth, document.documentElement.clientWidth);
+            this.H = Math.max(window.innerHeight, document.documentElement.clientHeight);
+            this.cv.width = this.W * this.DPR; this.cv.height = this.H * this.DPR;
+            this.ctx.setTransform(this.DPR, 0, 0, this.DPR, 0, 0);
+            this.buildEntities();
+        }
+
+        makeHexPath(ctx, x, y, w, h) {
+            ctx.moveTo(x, y - h / 2);
+            ctx.lineTo(x + w / 2, y - h / 4);
+            ctx.lineTo(x + w / 2, y + h / 4);
+            ctx.lineTo(x, y + h / 2);
+            ctx.lineTo(x - w / 2, y + h / 4);
+            ctx.lineTo(x - w / 2, y - h / 4);
+        }
+
+        draw(now) {
+            const ctx = this.ctx;
+            ctx.fillStyle = this.theme.bg;
+            ctx.fillRect(0, 0, this.W, this.H);
+
+            for (let p of this.particles) {
+                if (p.x > this.W || p.x < 0) p.dx = -p.dx;
+                if (p.y > this.H || p.y < 0) p.dy = -p.dy;
+                p.x += p.dx; p.y += p.dy;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.theme.highlight; ctx.fill();
+            }
+
+            const bgColor = this.hexToRgb(this.theme.bg);
+            const highlightColor = this.hexToRgb(this.theme.highlight);
+            const innerColor = this.hexToRgb(this.theme.hexInner);
+
+            for (let h of this.hexagons) {
+                let dx = this.mx - h.x, dy = this.my - h.y;
+                let distance = Math.sqrt(dx * dx + dy * dy);
+
+                if (this.hasPointer && distance < this.mouseRadius && !this.options.disableHover) {
+                    h.hoverAlpha = Math.min(1, h.hoverAlpha + 0.08);
+                } else {
+                    h.hoverAlpha = Math.max(0, h.hoverAlpha - 0.03);
+                }
+
+                let time = now * 0.0015;
+                let wavePhase = (h.x + h.y) * 0.002 - time;
+                let waveVal = Math.sin(wavePhase);
+                let waveAlpha = Math.max(0, (waveVal - 0.6) * 0.75);
+                let totalAlpha = Math.min(1, h.hoverAlpha + waveAlpha);
+
+                ctx.beginPath(); this.makeHexPath(ctx, h.x, h.y, 100, 110); ctx.closePath();
+                ctx.fillStyle = `rgba(${bgColor.r}, ${bgColor.g}, ${bgColor.b}, 0.95)`; ctx.fill();
+
+                let currentInnerColor = this.blendColor(innerColor, highlightColor, totalAlpha * 0.3);
+                ctx.beginPath(); this.makeHexPath(ctx, h.x, h.y, 92, 102); ctx.closePath();
+                ctx.fillStyle = `rgb(${currentInnerColor.r}, ${currentInnerColor.g}, ${currentInnerColor.b})`; ctx.fill();
+
+                if (totalAlpha > 0) {
+                    ctx.beginPath(); this.makeHexPath(ctx, h.x, h.y, 96, 106); ctx.closePath();
+                    ctx.strokeStyle = `rgba(${highlightColor.r}, ${highlightColor.g}, ${highlightColor.b}, ${totalAlpha * 0.8})`;
+                    ctx.lineWidth = 1.5; ctx.stroke();
+                }
+            }
+            this.rafId = requestAnimationFrame(this.draw);
+        }
+
+        onMouseMove(e) { this.mx = e.clientX; this.my = e.clientY; this.hasPointer = true; }
+        onMouseLeave() { this.hasPointer = false; this.mx = -9999; this.my = -9999; }
+
+        init() {
+            window.addEventListener("mousemove", this.onMouseMove);
+            window.addEventListener("mouseleave", this.onMouseLeave);
+            window.addEventListener("resize", this.resize);
+            this.resize();
+            this.draw(performance.now());
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // Initialize Hex Background immediately
+        new HexagonParticleBackground({ zIndex: -1 });
+
+        // Setup Intersection Observer
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    // Add class to reveal element
+                    entry.target.classList.add('revealed');
+                    // Stop observing once revealed
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, {
+            threshold: 0.1, // Element must be 10% visible
+            rootMargin: '0px 0px -50px 0px' // Offset reveal moment slightly
+        });
+
+        // Target elements with data-reveal attribute
+        document.querySelectorAll('[data-reveal]').forEach((el) => {
+            observer.observe(el);
+        });
+
+        // Initialize Icons
+        lucide.createIcons();
+    });
+</script>
+
+</body>
+</html>

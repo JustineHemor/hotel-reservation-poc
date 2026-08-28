@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Rooms - Azure Haven Hotel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Load our mock data and app logic -->
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans" x-data="{ rooms: api.getRooms(), filterStatus: 'all' }">
+
+<!-- Navigation -->
+<nav class="bg-white shadow-sm sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-20">
+            <div class="flex items-center">
+                <a href="index.html" class="text-2xl font-bold text-blue-900 tracking-tight">Azure Haven</a>
+            </div>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="index.html" class="text-gray-500 hover:text-gray-900">Home</a>
+                <a href="rooms.html" class="text-gray-900 font-medium">Rooms</a>
+                <a href="login.html" class="text-gray-500 hover:text-gray-900">Admin Sign In</a>
+                <a href="booking.html" class="bg-blue-900 text-white px-6 py-2 rounded-md font-medium hover:bg-blue-800 transition">Book Now</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Page Header -->
+<div class="bg-blue-900 text-white py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <h1 class="text-4xl md:text-5xl font-bold mb-4">Our Rooms & Suites</h1>
+        <p class="text-lg text-blue-200 max-w-2xl mx-auto">Discover the perfect space for your stay. From cozy deluxe rooms to expansive presidential suites, every detail is designed for your comfort.</p>
+    </div>
+</div>
+
+<!-- Filters & Room Listing -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+
+    <!-- Filter Bar -->
+    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 mb-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div class="flex items-center space-x-4">
+            <label class="text-sm font-medium text-gray-700">Filter by Status:</label>
+            <select x-model="filterStatus" class="border-gray-300 rounded-md text-sm py-2 pl-3 pr-10 focus:ring-blue-500 focus:border-blue-500">
+                <option value="all">All Rooms</option>
+                <option value="available">Available Now</option>
+                <option value="occupied">Occupied / Reserved</option>
+            </select>
+        </div>
+        <div class="text-sm text-gray-500">
+            Showing <span x-text="rooms.filter(r => filterStatus === 'all' || r.status === filterStatus).length" class="font-bold text-gray-900"></span> rooms
+        </div>
+    </div>
+
+    <!-- Room Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <template x-for="room in rooms.filter(r => filterStatus === 'all' || r.status === filterStatus)" :key="room.id">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden flex flex-col group hover:shadow-md transition-shadow duration-300">
+
+                <!-- Image -->
+                <div class="relative h-64 overflow-hidden">
+                    <img :src="room.image" :alt="room.name" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <!-- Status Badge -->
+                    <div class="absolute top-4 right-4">
+                        <span x-show="room.status === 'available'" class="bg-green-100 text-green-800 text-xs font-bold px-3 py-1 rounded-full shadow-sm">Available</span>
+                        <span x-show="room.status !== 'available'" class="bg-gray-800 text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm" x-text="room.status.charAt(0).toUpperCase() + room.status.slice(1)"></span>
+                    </div>
+                </div>
+
+                <!-- Content -->
+                <div class="p-6 flex-grow flex flex-col">
+                    <div class="flex justify-between items-start mb-2">
+                        <h2 class="text-xl font-bold text-gray-900" x-text="room.name"></h2>
+                    </div>
+
+                    <!-- Specs -->
+                    <div class="flex items-center text-sm text-gray-500 mb-4 space-x-4">
+                        <span class="flex items-center"><svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg> <span x-text="room.capacity + ' Guests'"></span></span>
+                        <span class="flex items-center"><svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg> <span x-text="room.size + ' sqm'"></span></span>
+                    </div>
+
+                    <p class="text-sm text-gray-600 mb-6 flex-grow" x-text="'Features: ' + room.beds + '. Includes ' + room.amenities.join(', ') + '.'"></p>
+
+                    <!-- Footer / Pricing -->
+                    <div class="border-t border-gray-100 pt-4 flex items-center justify-between mt-auto">
+                        <div>
+                            <span class="text-sm text-gray-500">From</span>
+                            <div class="text-xl font-bold text-blue-900" x-text="'₱' + room.price.toLocaleString()"></div>
+                            <span class="text-xs text-gray-400">per night</span>
+                        </div>
+
+                        <a href="booking.html"
+                           class="px-5 py-2 rounded-md font-medium text-sm transition-colors"
+                           :class="room.status === 'available' ? 'bg-blue-900 text-white hover:bg-blue-800' : 'bg-gray-100 text-gray-400 cursor-not-allowed pointer-events-none'">
+                            Book Room
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <!-- Empty State -->
+        <div x-show="rooms.filter(r => filterStatus === 'all' || r.status === filterStatus).length === 0" class="col-span-full py-12 text-center" style="display: none;">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gray-100 mb-4">
+                <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <h3 class="text-lg font-medium text-gray-900 mb-1">No rooms found</h3>
+            <p class="text-gray-500">Try adjusting your filters to see more results.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Simple Footer -->
+<footer class="bg-gray-900 text-gray-400 py-8 text-center text-sm">
+    <p>&copy; 2026 Azure Haven Hotel. All rights reserved.</p>
+</footer>
+
+</body>
+</html>
